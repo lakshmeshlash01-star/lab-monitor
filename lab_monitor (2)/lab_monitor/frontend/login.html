@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lab Monitor — Admin Login</title>
+<meta name="description" content="Secure admin login for the Lab Network Monitoring System. Monitor hardware, software, and user activity across all lab systems." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  /* Login-page specific overrides */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(160deg, rgba(13,18,32,0.95) 0%, rgba(8,12,24,0.93) 100%);
+    border: 1px solid rgba(99, 179, 255, 0.12);
+    border-radius: 20px;
+    padding: 48px 42px;
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    box-shadow:
+      0 0 0 1px rgba(91,156,246,0.04),
+      0 28px 72px rgba(0,0,0,0.75),
+      0 0 80px rgba(91,156,246,0.07);
+    animation: floatIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .login-card::before {
+    content: "";
+    position: absolute;
+    top: -1px; left: 20%; right: 20%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(91,156,246,0.5), rgba(167,139,250,0.5), transparent);
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .login-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #5b9cf6 0%, #a78bfa 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; color: #030509;
+    letter-spacing: -0.5px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 0 32px rgba(91,156,246,0.4);
+    flex-shrink: 0;
+  }
+  .login-brand-text h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: #e2e8f5;
+  }
+  .login-brand-text span {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+    font-weight: 400;
+  }
+  .welcome-h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #e2e8f5 30%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .welcome-sub {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+  .pwd-toggle {
+    position: relative;
+  }
+  .pwd-toggle input { padding-right: 44px; }
+  .pwd-eye {
+    position: absolute;
+    right: 13px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: #4b5a6d; cursor: pointer;
+    font-size: 16px; padding: 4px;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+  .pwd-eye:hover { color: #5b9cf6; }
+
+  /* Floating particles */
+  .particle-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .security-notice {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12px;
+    color: #4b5a6d;
+    line-height: 1.4;
+  }
+  .security-notice .lock-icon { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- Animated background particles -->
+<canvas class="particle-canvas" id="particleCanvas"></canvas>
+
+<div class="login-wrap">
+  <div class="login-card">
+
+    <div class="brand-wrap">
+      <div class="login-icon">LM</div>
+      <div class="login-brand-text">
+        <h1>Lab Network Monitor</h1>
+        <span>Admin Control Panel</span>
+      </div>
+    </div>
+
+    <h2 class="welcome-h2">Welcome back</h2>
+    <p class="welcome-sub">Sign in to access system logs, hardware info, and activity data across your lab network.</p>
+
+    <div id="errorBox" class="error-msg" role="alert"></div>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="email">Admin Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="admin@lab.local"
+          required
+          autocomplete="username"
+          spellcheck="false"
+        />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pwd-toggle">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+          />
+          <button type="button" class="pwd-eye" id="eyeBtn" aria-label="Toggle password visibility" title="Show/hide password">
+            👁
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn" id="loginBtn">
+        <span id="btnLabel">Sign In →</span>
+      </button>
+    </form>
+
+    <div class="security-notice">
+      <span class="lock-icon">🔒</span>
+      <span>This system records user activity and installed software on registered lab machines. Authorized admins only.</span>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script>
+// ---- Particle canvas animation ----
+(function () {
+  const canvas = document.getElementById("particleCanvas");
+  const ctx = canvas.getContext("2d");
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const COLORS = ["#5b9cf6", "#a78bfa", "#34d399"];
+
+  for (let i = 0; i < 55; i++) {
+    particles.push({
+      x: Math.random() * 1000,
+      y: H + Math.random() * 400,
+      r: Math.random() * 2 + 0.5,
+      speed: Math.random() * 0.5 + 0.2,
+      opacity: Math.random() * 0.5 + 0.1,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      drift: (Math.random() - 0.5) * 0.3,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity;
+      ctx.fill();
+      p.y -= p.speed;
+      p.x += p.drift;
+      if (p.y < -10) {
+        p.y = H + 10;
+        p.x = Math.random() * W;
+      }
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ---- Password toggle ----
+document.getElementById("eyeBtn").addEventListener("click", () => {
+  const pw = document.getElementById("password");
+  const btn = document.getElementById("eyeBtn");
+  if (pw.type === "password") {
+    pw.type = "text";
+    btn.textContent = "🙈";
+  } else {
+    pw.type = "password";
+    btn.textContent = "👁";
+  }
+});
+</script>
+<script src="js/login.js"></script>
+</body>
+</html>
